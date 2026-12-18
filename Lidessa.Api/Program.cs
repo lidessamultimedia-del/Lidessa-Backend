@@ -1,4 +1,5 @@
 using System.Text;
+using CloudinaryDotNet;
 using Lidessa.Api.Data;
 using Lidessa.Api.Services;
 using Lidessa.Api.Services.Notifications;
@@ -24,6 +25,13 @@ builder.Services.AddScoped<TokenService>();
 builder.Services.AddScoped<DocumentTypeService>();
 builder.Services.AddScoped<PersonProfileService>();
 builder.Services.AddScoped<CourseService>();
+builder.Services.Configure<CloudinaryOptions>(builder.Configuration.GetSection(CloudinaryOptions.SectionName));
+builder.Services.AddSingleton(sp =>
+{
+    var opts = builder.Configuration.GetSection(CloudinaryOptions.SectionName).Get<CloudinaryOptions>()
+        ?? throw new InvalidOperationException("Falta la sección Cloudinary en la configuración.");
+    return new Cloudinary(new Account(opts.CloudName, opts.ApiKey, opts.ApiSecret));
+});
 builder.Services.AddScoped<AvatarService>();
 builder.Services.AddScoped<AttachmentService>();
 builder.Services.AddScoped<TopicService>();

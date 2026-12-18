@@ -1,11 +1,19 @@
+using CloudinaryDotNet;
+using CloudinaryDotNet.Actions;
 using Lidessa.Api.Dtos.Files;
 
 namespace Lidessa.Api.Services;
 
-// Adjuntos genéricos (material de lección, guía de tarea, etc.): a diferencia
-// de AvatarService no queda ligado a ningún usuario/entidad, solo guarda el
-// archivo y devuelve su URL para que el caller la persista donde corresponda
-// (Lesson.AttachmentUrl, Assignment.AttachmentUrl, ...).
+// Adjuntos genéricos (material de lección, guía de tarea, imagen de curso/
+// blog/servicio, comprobante de pago, etc.): a diferencia de AvatarService no
+// queda ligado a ningún usuario/entidad, solo sube el archivo a Cloudinary y
+// devuelve su URL para que el caller la persista donde corresponda
+// (Lesson.AttachmentUrl, Assignment.AttachmentUrl, Course.ImageUrl, ...).
+//
+// Antes esto se guardaba en wwwroot/uploads, en el propio disco del
+// servidor — en Render (como en casi cualquier PaaS) ese disco es efímero y
+// se borra en cada redeploy, así que se perdería todo lo subido. Cloudinary
+// guarda el archivo fuera del servidor, en su propio almacenamiento.
 public class AttachmentService
 {
     private static readonly string[] AllowedExtensions =
@@ -14,13 +22,13 @@ public class AttachmentService
         ".jpg", ".jpeg", ".png", ".webp", ".gif",
     };
     private const long MaxFileSizeBytes = 20 * 1024 * 1024;
-    private const string RelativeFolder = "uploads/attachments";
+    private const string CloudinaryFolder = "lidessa/attachments";
 
-    private readonly IWebHostEnvironment _env;
+    private readonly Cloudinary _cloudinary;
 
-    public AttachmentService(IWebHostEnvironment env)
+    public AttachmentService(Cloudinary cloudinary)
     {
-        _env = env;
+        _cloudinary = cloudinary;
     }
 
     public async Task<(AttachmentUploadResponse? Result, string? Error)> UploadAsync(IFormFile? file)
@@ -41,21 +49,31 @@ public class AttachmentService
             return (null, $"Formato no permitido. Use uno de: {string.Join(", ", AllowedExtensions)}");
         }
 
-        var uploadsRoot = Path.Combine(_env.WebRootPath, RelativeFolder.Replace('/', Path.DirectorySeparatorChar));
-        Directory.CreateDirectory(uploadsRoot);
-
-        var storedFileName = $"{Guid.NewGuid()}{extension}";
-        var filePath = Path.Combine(uploadsRoot, storedFileName);
-
-        await using (var stream = new FileStream(filePath, FileMode.Create))
+        await using var stream = file.OpenReadStream();
+        var uploadParams = new RawUploadParams
         {
-            await file.CopyToAsync(stream);
+            File = new FileDescription(file.FileName, stream),
+            Folder = CloudinaryFolder,
+            PublicId = Guid.NewGuid().ToString(),
+            UseFilename = false,
+            UniqueFilename = false,
+        };
+
+        // resourceType "auto": Cloudinary decide si lo trata como imagen (con
+        // transformaciones disponibles) o como archivo "raw" (PDF, Word,
+        // Excel, PowerPoint) — mismo tipo de archivo mixto que antes aceptaba
+        // la carpeta local de adjuntos.
+        var uploadResult = await _cloudinary.UploadAsync(uploadParams, "auto");
+
+        if (uploadResult.Error is not null)
+        {
+            return (null, $"No se pudo subir el archivo: {uploadResult.Error.Message}");
         }
 
         return (new AttachmentUploadResponse
         {
             FileName = file.FileName,
-            Url = $"/{RelativeFolder}/{storedFileName}",
+            Url = uploadResult.SecureUrl?.ToString() ?? uploadResult.Url?.ToString() ?? "",
             SizeBytes = file.Length,
         }, null);
     }
