@@ -1,3 +1,5 @@
+using CloudinaryDotNet;
+using CloudinaryDotNet.Actions;
 using Lidessa.Api.Data;
 using Lidessa.Api.Dtos.Files;
 using Microsoft.EntityFrameworkCore;
@@ -8,15 +10,15 @@ public class AvatarService
 {
     private static readonly string[] AllowedExtensions = { ".jpg", ".jpeg", ".png", ".webp", ".gif" };
     private const long MaxFileSizeBytes = 5 * 1024 * 1024;
-    private const string RelativeFolder = "uploads/avatars";
+    private const string CloudinaryFolder = "lidessa/avatars";
 
     private readonly AppDbContext _db;
-    private readonly IWebHostEnvironment _env;
+    private readonly Cloudinary _cloudinary;
 
-    public AvatarService(AppDbContext db, IWebHostEnvironment env)
+    public AvatarService(AppDbContext db, Cloudinary cloudinary)
     {
         _db = db;
-        _env = env;
+        _cloudinary = cloudinary;
     }
 
     public async Task<(AvatarUploadResponse? Result, string? Error)> UploadAvatarAsync(long userId, IFormFile? file)
@@ -43,38 +45,34 @@ public class AvatarService
             return (null, "Usuario no encontrado");
         }
 
-        var uploadsRoot = Path.Combine(_env.WebRootPath, RelativeFolder.Replace('/', Path.DirectorySeparatorChar));
-        Directory.CreateDirectory(uploadsRoot);
-
-        var fileName = $"{Guid.NewGuid()}{extension}";
-        var filePath = Path.Combine(uploadsRoot, fileName);
-
-        await using (var stream = new FileStream(filePath, FileMode.Create))
+        await using var stream = file.OpenReadStream();
+        // Un solo public_id fijo por usuario (en vez de un GUID nuevo cada
+        // vez): Cloudinary sobreescribe la imagen anterior sola gracias a
+        // Overwrite+Invalidate, así no hace falta borrar nada aparte ni
+        // guardar el nombre del archivo viejo para limpiarlo después.
+        var uploadParams = new ImageUploadParams
         {
-            await file.CopyToAsync(stream);
+            File = new FileDescription(file.FileName, stream),
+            Folder = CloudinaryFolder,
+            PublicId = $"user-{userId}",
+            Overwrite = true,
+            Invalidate = true,
+            UseFilename = false,
+            UniqueFilename = false,
+        };
+
+        var uploadResult = await _cloudinary.UploadAsync(uploadParams);
+
+        if (uploadResult.Error is not null)
+        {
+            return (null, $"No se pudo subir la imagen: {uploadResult.Error.Message}");
         }
 
-        DeletePreviousAvatar(user.AvatarUrl, uploadsRoot);
-
-        var avatarUrl = $"/{RelativeFolder}/{fileName}";
+        var avatarUrl = uploadResult.SecureUrl?.ToString() ?? uploadResult.Url?.ToString() ?? "";
         user.AvatarUrl = avatarUrl;
         user.UpdatedAt = DateTime.UtcNow;
         await _db.SaveChangesAsync();
 
         return (new AvatarUploadResponse { AvatarUrl = avatarUrl }, null);
-    }
-
-    private static void DeletePreviousAvatar(string? previousUrl, string uploadsRoot)
-    {
-        if (string.IsNullOrWhiteSpace(previousUrl) || !previousUrl.StartsWith($"/{RelativeFolder}/", StringComparison.Ordinal))
-        {
-            return;
-        }
-
-        var previousPath = Path.Combine(uploadsRoot, Path.GetFileName(previousUrl));
-        if (File.Exists(previousPath))
-        {
-            File.Delete(previousPath);
-        }
     }
 }
