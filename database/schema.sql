@@ -126,6 +126,22 @@ CREATE TABLE dbo.DocumentType (
 );
 GO
 
+-- Mismos 5 tipos que el frontend mostraba como mock antes de conectarse a
+-- este endpoint (2026-12-23) — se siembran aquí para que una base nueva no
+-- empiece con el selector de "Tipo de documento" vacío.
+IF NOT EXISTS (SELECT 1 FROM dbo.DocumentType WHERE Name = N'Cédula de ciudadanía')
+    INSERT INTO dbo.DocumentType (Name) VALUES (N'Cédula de ciudadanía');
+IF NOT EXISTS (SELECT 1 FROM dbo.DocumentType WHERE Name = N'Cédula de extranjería')
+    INSERT INTO dbo.DocumentType (Name) VALUES (N'Cédula de extranjería');
+IF NOT EXISTS (SELECT 1 FROM dbo.DocumentType WHERE Name = N'Pasaporte')
+    INSERT INTO dbo.DocumentType (Name) VALUES (N'Pasaporte');
+IF NOT EXISTS (SELECT 1 FROM dbo.DocumentType WHERE Name = N'Tarjeta de identidad')
+    INSERT INTO dbo.DocumentType (Name) VALUES (N'Tarjeta de identidad');
+-- Para clientes de V2 Suministros que compran como empresa.
+IF NOT EXISTS (SELECT 1 FROM dbo.DocumentType WHERE Name = N'NIT')
+    INSERT INTO dbo.DocumentType (Name) VALUES (N'NIT');
+GO
+
 -- Ficha extendida de profesor/estudiante (el admin NO tiene fila aquí, igual
 -- que hoy no aparece en el `directory` del LMS, solo en AppUser).
 CREATE TABLE dbo.PersonProfile (
