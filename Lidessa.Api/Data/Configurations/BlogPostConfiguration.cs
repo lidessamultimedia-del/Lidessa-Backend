@@ -12,16 +12,16 @@ public class BlogPostConfiguration : IEntityTypeConfiguration<BlogPost>
         b.HasKey(x => x.Id);
 
         b.Property(x => x.LegacyId).HasMaxLength(40);
-        b.HasIndex(x => x.LegacyId).IsUnique().HasFilter("[LegacyId] IS NOT NULL");
+        b.HasIndex(x => x.LegacyId).IsUnique().HasFilter("\"LegacyId\" IS NOT NULL");
 
         b.Property(x => x.Title).HasMaxLength(200).IsRequired();
         b.Property(x => x.Excerpt).IsRequired().HasDefaultValue("");
-        b.Property(x => x.PublishedOn).HasDefaultValueSql("CAST(SYSUTCDATETIME() AS DATE)");
+        b.Property(x => x.PublishedOn).HasDefaultValueSql("(timezone('utc', now()))::date");
         b.Property(x => x.ImageUrl).HasMaxLength(500).IsRequired();
         b.Property(x => x.Author).HasMaxLength(150).IsRequired().HasDefaultValue("");
         b.Property(x => x.Phone).HasMaxLength(30).IsRequired().HasDefaultValue("");
         b.Property(x => x.ExternalLink).HasMaxLength(500);
-        b.Property(x => x.CreatedAt).HasDefaultValueSql("SYSUTCDATETIME()");
+        b.Property(x => x.CreatedAt).HasDefaultValueSql("timezone('utc', now())");
 
         b.HasIndex(x => x.CreatedByUserId);
     }

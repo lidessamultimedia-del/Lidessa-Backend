@@ -10,8 +10,8 @@ public class SupplyProductConfiguration : IEntityTypeConfiguration<SupplyProduct
     {
         b.ToTable("SupplyProduct", "dbo", t =>
         {
-            t.HasCheckConstraint("CK_SupplyProduct_Price", "[Price] >= 0");
-            t.HasCheckConstraint("CK_SupplyProduct_Stock", "[Stock] >= 0");
+            t.HasCheckConstraint("CK_SupplyProduct_Price", "\"Price\" >= 0");
+            t.HasCheckConstraint("CK_SupplyProduct_Stock", "\"Stock\" >= 0");
         });
 
         b.HasKey(x => x.Id);
@@ -26,7 +26,7 @@ public class SupplyProductConfiguration : IEntityTypeConfiguration<SupplyProduct
         // y SupplyOrderService reintenta con el stock ya actualizado.
         b.Property(x => x.Stock).HasDefaultValue(0).IsConcurrencyToken();
         b.Property(x => x.Active).HasDefaultValue(true);
-        b.Property(x => x.CreatedAt).HasDefaultValueSql("SYSUTCDATETIME()");
-        b.Property(x => x.UpdatedAt).HasDefaultValueSql("SYSUTCDATETIME()");
+        b.Property(x => x.CreatedAt).HasDefaultValueSql("timezone('utc', now())");
+        b.Property(x => x.UpdatedAt).HasDefaultValueSql("timezone('utc', now())");
     }
 }

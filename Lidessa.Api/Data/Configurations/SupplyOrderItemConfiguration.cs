@@ -10,8 +10,8 @@ public class SupplyOrderItemConfiguration : IEntityTypeConfiguration<SupplyOrder
     {
         b.ToTable("SupplyOrderItem", "dbo", t =>
         {
-            t.HasCheckConstraint("CK_SupplyOrderItem_UnitPrice", "[UnitPrice] >= 0");
-            t.HasCheckConstraint("CK_SupplyOrderItem_Quantity", "[Quantity] > 0");
+            t.HasCheckConstraint("CK_SupplyOrderItem_UnitPrice", "\"UnitPrice\" >= 0");
+            t.HasCheckConstraint("CK_SupplyOrderItem_Quantity", "\"Quantity\" > 0");
         });
 
         b.HasKey(x => x.Id);

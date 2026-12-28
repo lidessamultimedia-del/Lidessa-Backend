@@ -10,14 +10,14 @@ public class SubmissionConfiguration : IEntityTypeConfiguration<Submission>
     {
         b.ToTable("Submission", "dbo", t =>
         {
-            t.HasCheckConstraint("CK_Submission_Status", "[Status] IN ('draft','submitted','graded')");
-            t.HasCheckConstraint("CK_Submission_Grade", "[Grade] IS NULL OR [Grade] BETWEEN 0 AND 10");
+            t.HasCheckConstraint("CK_Submission_Status", "\"Status\" IN ('draft','submitted','graded')");
+            t.HasCheckConstraint("CK_Submission_Grade", "\"Grade\" IS NULL OR \"Grade\" BETWEEN 0 AND 10");
         });
 
         b.HasKey(x => x.Id);
 
         b.Property(x => x.LegacyId).HasMaxLength(40);
-        b.HasIndex(x => x.LegacyId).IsUnique().HasFilter("[LegacyId] IS NOT NULL");
+        b.HasIndex(x => x.LegacyId).IsUnique().HasFilter("\"LegacyId\" IS NOT NULL");
 
         b.Property(x => x.AttachmentFileName).HasMaxLength(260);
         b.Property(x => x.AttachmentUrl).HasMaxLength(500);

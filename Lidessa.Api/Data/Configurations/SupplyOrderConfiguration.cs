@@ -10,8 +10,8 @@ public class SupplyOrderConfiguration : IEntityTypeConfiguration<SupplyOrder>
     {
         b.ToTable("SupplyOrder", "dbo", t =>
         {
-            t.HasCheckConstraint("CK_SupplyOrder_Status", "[Status] IN ('pending','confirmed','shipped','completed','rejected')");
-            t.HasCheckConstraint("CK_SupplyOrder_Total", "[Total] >= 0");
+            t.HasCheckConstraint("CK_SupplyOrder_Status", "\"Status\" IN ('pending','confirmed','shipped','completed','rejected')");
+            t.HasCheckConstraint("CK_SupplyOrder_Total", "\"Total\" >= 0");
         });
 
         b.HasKey(x => x.Id);
@@ -33,8 +33,8 @@ public class SupplyOrderConfiguration : IEntityTypeConfiguration<SupplyOrder>
         b.Property(x => x.ShipmentTrackingNumber).HasMaxLength(100);
         b.Property(x => x.ShipmentPhotoUrl).HasMaxLength(500);
         b.Property(x => x.RefundProofUrl).HasMaxLength(500);
-        b.Property(x => x.CreatedAt).HasDefaultValueSql("SYSUTCDATETIME()");
-        b.Property(x => x.UpdatedAt).HasDefaultValueSql("SYSUTCDATETIME()");
+        b.Property(x => x.CreatedAt).HasDefaultValueSql("timezone('utc', now())");
+        b.Property(x => x.UpdatedAt).HasDefaultValueSql("timezone('utc', now())");
 
         b.HasIndex(x => x.ClientId);
         b.HasIndex(x => x.Status);

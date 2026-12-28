@@ -10,14 +10,14 @@ public class QuizAttemptConfiguration : IEntityTypeConfiguration<QuizAttempt>
     {
         b.ToTable("QuizAttempt", "dbo", t =>
         {
-            t.HasCheckConstraint("CK_QuizAttempt_AnswersJson", "ISJSON([AnswersJson]) = 1");
-            t.HasCheckConstraint("CK_QuizAttempt_Score", "[Score] BETWEEN 0 AND 10");
+            t.HasCheckConstraint("CK_QuizAttempt_AnswersJson", "pg_input_is_valid(\"AnswersJson\", 'jsonb')");
+            t.HasCheckConstraint("CK_QuizAttempt_Score", "\"Score\" BETWEEN 0 AND 10");
         });
 
         b.HasKey(x => x.Id);
 
         b.Property(x => x.LegacyId).HasMaxLength(40);
-        b.HasIndex(x => x.LegacyId).IsUnique().HasFilter("[LegacyId] IS NOT NULL");
+        b.HasIndex(x => x.LegacyId).IsUnique().HasFilter("\"LegacyId\" IS NOT NULL");
 
         b.Property(x => x.AnswersJson).IsRequired();
         b.Property(x => x.Score).HasPrecision(4, 1);
@@ -25,7 +25,7 @@ public class QuizAttemptConfiguration : IEntityTypeConfiguration<QuizAttempt>
         b.Property(x => x.Reviewed).HasDefaultValue(false);
         b.Property(x => x.RetryAllowed).HasDefaultValue(false);
         b.Property(x => x.Seen).HasDefaultValue(false);
-        b.Property(x => x.SubmittedAt).HasDefaultValueSql("SYSUTCDATETIME()");
+        b.Property(x => x.SubmittedAt).HasDefaultValueSql("timezone('utc', now())");
 
         b.HasIndex(x => new { x.QuizId, x.StudentId }).IsUnique();
         b.HasIndex(x => x.StudentId);

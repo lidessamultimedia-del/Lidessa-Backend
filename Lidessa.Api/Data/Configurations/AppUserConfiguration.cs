@@ -8,12 +8,12 @@ public class AppUserConfiguration : IEntityTypeConfiguration<AppUser>
 {
     public void Configure(EntityTypeBuilder<AppUser> b)
     {
-        b.ToTable("AppUser", "dbo", t => t.HasCheckConstraint("CK_AppUser_Role", "[Role] IN ('admin','profesor','estudiante','cliente')"));
+        b.ToTable("AppUser", "dbo", t => t.HasCheckConstraint("CK_AppUser_Role", "\"Role\" IN ('admin','profesor','estudiante','cliente')"));
 
         b.HasKey(x => x.Id);
 
         b.Property(x => x.LegacyId).HasMaxLength(40);
-        b.HasIndex(x => x.LegacyId).IsUnique().HasFilter("[LegacyId] IS NOT NULL");
+        b.HasIndex(x => x.LegacyId).IsUnique().HasFilter("\"LegacyId\" IS NOT NULL");
 
         b.Property(x => x.Name).HasMaxLength(150).IsRequired();
         b.Property(x => x.Email).HasMaxLength(256).IsRequired();
@@ -25,8 +25,8 @@ public class AppUserConfiguration : IEntityTypeConfiguration<AppUser>
         b.Property(x => x.AvatarUrl).HasMaxLength(500);
         b.Property(x => x.UnreadNotifications).HasDefaultValue(0);
         b.Property(x => x.Active).HasDefaultValue(true);
-        b.Property(x => x.CreatedAt).HasDefaultValueSql("SYSUTCDATETIME()");
-        b.Property(x => x.UpdatedAt).HasDefaultValueSql("SYSUTCDATETIME()");
+        b.Property(x => x.CreatedAt).HasDefaultValueSql("timezone('utc', now())");
+        b.Property(x => x.UpdatedAt).HasDefaultValueSql("timezone('utc', now())");
 
         b.HasOne(x => x.PersonProfile).WithOne(x => x.User)
             .HasForeignKey<PersonProfile>(x => x.UserId).OnDelete(DeleteBehavior.Cascade);

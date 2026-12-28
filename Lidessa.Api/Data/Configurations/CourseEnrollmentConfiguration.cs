@@ -11,7 +11,7 @@ public class CourseEnrollmentConfiguration : IEntityTypeConfiguration<CourseEnro
         b.ToTable("CourseEnrollment", "dbo");
         b.HasKey(x => new { x.CourseId, x.StudentId });
 
-        b.Property(x => x.EnrolledAt).HasDefaultValueSql("SYSUTCDATETIME()");
+        b.Property(x => x.EnrolledAt).HasDefaultValueSql("timezone('utc', now())");
 
         b.HasOne(x => x.Course).WithMany(x => x.Enrollments)
             .HasForeignKey(x => x.CourseId).OnDelete(DeleteBehavior.Cascade);

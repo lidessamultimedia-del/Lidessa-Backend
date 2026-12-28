@@ -3,8 +3,8 @@ using Lidessa.Api.Data;
 using Lidessa.Api.Dtos.Pqrsf;
 using Lidessa.Api.Models;
 using Lidessa.Api.Services.Notifications;
-using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
+using Npgsql;
 
 namespace Lidessa.Api.Services;
 
@@ -300,7 +300,7 @@ public class PqrsfTicketService
     }
 
     private static bool IsUniqueViolation(DbUpdateException ex) =>
-        ex.InnerException is SqlException { Number: 2601 or 2627 };
+        ex.InnerException is PostgresException { SqlState: PostgresErrorCodes.UniqueViolation };
 
     private static PqrsfTicketResponse ToResponse(PqrsfTicket t) => new()
     {

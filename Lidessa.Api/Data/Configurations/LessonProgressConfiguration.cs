@@ -11,7 +11,7 @@ public class LessonProgressConfiguration : IEntityTypeConfiguration<LessonProgre
         b.ToTable("LessonProgress", "dbo");
         b.HasKey(x => new { x.StudentId, x.LessonId });
 
-        b.Property(x => x.CompletedAt).HasDefaultValueSql("SYSUTCDATETIME()");
+        b.Property(x => x.CompletedAt).HasDefaultValueSql("timezone('utc', now())");
 
         b.HasOne(x => x.Course).WithMany(x => x.LessonProgress)
             .HasForeignKey(x => x.CourseId).OnDelete(DeleteBehavior.Cascade);

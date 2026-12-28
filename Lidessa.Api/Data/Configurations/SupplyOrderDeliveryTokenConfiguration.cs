@@ -13,7 +13,7 @@ public class SupplyOrderDeliveryTokenConfiguration : IEntityTypeConfiguration<Su
 
         b.Property(x => x.Token).HasMaxLength(100).IsRequired();
         b.HasIndex(x => x.Token).IsUnique();
-        b.Property(x => x.CreatedAt).HasDefaultValueSql("SYSUTCDATETIME()");
+        b.Property(x => x.CreatedAt).HasDefaultValueSql("timezone('utc', now())");
 
         b.HasOne(x => x.Order).WithMany(x => x.DeliveryTokens)
             .HasForeignKey(x => x.OrderId).OnDelete(DeleteBehavior.Cascade);

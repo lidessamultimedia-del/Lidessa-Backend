@@ -8,7 +8,7 @@ public class SiteSettingsConfiguration : IEntityTypeConfiguration<SiteSettings>
 {
     public void Configure(EntityTypeBuilder<SiteSettings> b)
     {
-        b.ToTable("SiteSettings", "dbo", t => t.HasCheckConstraint("CK_SiteSettings_Singleton", "[Id] = 1"));
+        b.ToTable("SiteSettings", "dbo", t => t.HasCheckConstraint("CK_SiteSettings_Singleton", "\"Id\" = 1"));
 
         b.HasKey(x => x.Id);
         b.Property(x => x.Id).ValueGeneratedNever();
