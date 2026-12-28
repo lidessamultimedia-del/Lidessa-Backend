@@ -12,7 +12,7 @@ public class UserSessionConfiguration : IEntityTypeConfiguration<UserSession>
         b.HasKey(x => x.Id);
 
         b.Property(x => x.TokenHash).HasMaxLength(256).IsRequired();
-        b.Property(x => x.CreatedAt).HasDefaultValueSql("SYSUTCDATETIME()");
+        b.Property(x => x.CreatedAt).HasDefaultValueSql("timezone('utc', now())");
 
         b.HasIndex(x => x.UserId);
 

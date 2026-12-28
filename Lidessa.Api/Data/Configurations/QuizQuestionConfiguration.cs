@@ -10,14 +10,14 @@ public class QuizQuestionConfiguration : IEntityTypeConfiguration<QuizQuestion>
     {
         b.ToTable("QuizQuestion", "dbo", t =>
         {
-            t.HasCheckConstraint("CK_QuizQuestion_Type", "[QuestionType] IN ('multiple','open')");
-            t.HasCheckConstraint("CK_QuizQuestion_OptionsJson", "[OptionsJson] IS NULL OR ISJSON([OptionsJson]) = 1");
+            t.HasCheckConstraint("CK_QuizQuestion_Type", "\"QuestionType\" IN ('multiple','open')");
+            t.HasCheckConstraint("CK_QuizQuestion_OptionsJson", "\"OptionsJson\" IS NULL OR pg_input_is_valid(\"OptionsJson\", 'jsonb')");
         });
 
         b.HasKey(x => x.Id);
 
         b.Property(x => x.LegacyId).HasMaxLength(40);
-        b.HasIndex(x => x.LegacyId).IsUnique().HasFilter("[LegacyId] IS NOT NULL");
+        b.HasIndex(x => x.LegacyId).IsUnique().HasFilter("\"LegacyId\" IS NOT NULL");
 
         b.Property(x => x.SortOrder).HasDefaultValue(0);
         b.Property(x => x.QuestionType).HasMaxLength(20).IsRequired().HasDefaultValue("multiple");

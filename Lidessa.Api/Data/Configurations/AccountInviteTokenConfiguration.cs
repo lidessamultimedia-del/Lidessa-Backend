@@ -13,7 +13,7 @@ public class AccountInviteTokenConfiguration : IEntityTypeConfiguration<AccountI
 
         b.Property(x => x.Token).HasMaxLength(100).IsRequired();
         b.HasIndex(x => x.Token).IsUnique();
-        b.Property(x => x.CreatedAt).HasDefaultValueSql("SYSUTCDATETIME()");
+        b.Property(x => x.CreatedAt).HasDefaultValueSql("timezone('utc', now())");
 
         b.HasOne(x => x.User).WithMany(x => x.InviteTokens)
             .HasForeignKey(x => x.UserId).OnDelete(DeleteBehavior.Cascade);

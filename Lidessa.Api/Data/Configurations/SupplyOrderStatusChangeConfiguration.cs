@@ -9,12 +9,12 @@ public class SupplyOrderStatusChangeConfiguration : IEntityTypeConfiguration<Sup
     public void Configure(EntityTypeBuilder<SupplyOrderStatusChange> b)
     {
         b.ToTable("SupplyOrderStatusChange", "dbo", t =>
-            t.HasCheckConstraint("CK_SupplyOrderStatusChange_Status", "[Status] IN ('pending','confirmed','shipped','completed','rejected')"));
+            t.HasCheckConstraint("CK_SupplyOrderStatusChange_Status", "\"Status\" IN ('pending','confirmed','shipped','completed','rejected')"));
 
         b.HasKey(x => x.Id);
 
         b.Property(x => x.Status).HasMaxLength(20).IsRequired();
-        b.Property(x => x.ChangedAt).HasDefaultValueSql("SYSUTCDATETIME()");
+        b.Property(x => x.ChangedAt).HasDefaultValueSql("timezone('utc', now())");
 
         b.HasIndex(x => x.OrderId);
 

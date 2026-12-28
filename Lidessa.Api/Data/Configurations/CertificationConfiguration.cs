@@ -12,9 +12,9 @@ public class CertificationConfiguration : IEntityTypeConfiguration<Certification
         b.HasKey(x => x.Id);
 
         b.Property(x => x.LegacyId).HasMaxLength(40);
-        b.HasIndex(x => x.LegacyId).IsUnique().HasFilter("[LegacyId] IS NOT NULL");
+        b.HasIndex(x => x.LegacyId).IsUnique().HasFilter("\"LegacyId\" IS NOT NULL");
 
-        b.Property(x => x.MarkedAt).HasDefaultValueSql("SYSUTCDATETIME()");
+        b.Property(x => x.MarkedAt).HasDefaultValueSql("timezone('utc', now())");
 
         b.HasIndex(x => new { x.StudentId, x.CourseId }).IsUnique();
 
