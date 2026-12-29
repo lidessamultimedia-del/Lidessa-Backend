@@ -157,15 +157,13 @@ public class AuthController : ControllerBase
     [HttpPost("forgot-password")]
     public async Task<IActionResult> ForgotPassword(ForgotPasswordRequest request)
     {
-        var code = await _authService.ForgotPasswordAsync(request);
+        await _authService.ForgotPasswordAsync(request);
         // Respuesta genérica siempre, exista o no la cuenta, para no filtrar
-        // qué correos están registrados. El código solo se expone en el
-        // cuerpo mientras no exista envío de correo real (ver TODO en el
-        // servicio) — en producción esto se debe quitar.
+        // qué correos están registrados. El código ya no se expone aquí —
+        // se lo manda Resend por correo real a quien tenga la cuenta.
         return Ok(new
         {
             message = "Si el correo existe, se generó un código de recuperación",
-            devCode = code,
         });
     }
 

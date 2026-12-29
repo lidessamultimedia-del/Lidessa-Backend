@@ -305,8 +305,19 @@ public class AuthService
         });
         await _db.SaveChangesAsync();
 
-        // TODO(backend): enviar el código por correo real en vez de devolverlo
-        // aquí — mismo pendiente que PQRSFContext.jsx tenía en el frontend.
+        await _notifications.SendAsync(new NotificationMessage
+        {
+            RecipientEmail = user.Email,
+            RecipientName = user.Name,
+            RecipientUserId = user.Id,
+            Subject = "Código para recuperar su contraseña en Lidessa",
+            Body = $"Su código de verificación es {code}. Vence en 15 minutos. Si usted no pidió este código, ignore este correo.",
+            Category = NotificationCategories.PasswordReset,
+        });
+
+        // Ya no se devuelve el código aquí — lo recibe por correo. El caller
+        // (AuthController) solo usa que la llamada no haya sido null para
+        // saber si la cuenta existía, sin exponer el código real.
         return code;
     }
 

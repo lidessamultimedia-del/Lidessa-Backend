@@ -52,10 +52,15 @@ builder.Services.AddScoped<SiteSettingsService>();
 builder.Services.AddScoped<SupplyProductService>();
 builder.Services.AddScoped<SupplyOrderService>();
 
-// Avisos a usuarios (PQRSF y los que vengan). Por ahora se escriben en la
-// consola; para enviar correos de verdad, registrar aquí otra implementación
-// de INotificationService.
-builder.Services.AddScoped<INotificationService, ConsoleNotificationService>();
+// Avisos a usuarios (PQRSF, recuperar contraseña y los que vengan) — correo
+// real vía Resend. Mismo contrato que ConsoleNotificationService (que queda
+// disponible si hace falta volver a modo consola en algún ambiente).
+builder.Services.Configure<ResendOptions>(builder.Configuration.GetSection(ResendOptions.SectionName));
+builder.Services.AddHttpClient<ResendNotificationService>(client =>
+{
+    client.BaseAddress = new Uri("https://api.resend.com/");
+});
+builder.Services.AddScoped<INotificationService>(sp => sp.GetRequiredService<ResendNotificationService>());
 
 builder.Services.Configure<JwtOptions>(builder.Configuration.GetSection(JwtOptions.SectionName));
 builder.Services.Configure<FrontendOptions>(builder.Configuration.GetSection(FrontendOptions.SectionName));
