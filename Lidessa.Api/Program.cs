@@ -21,6 +21,7 @@ builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseNpgsql(builder.Configuration.GetConnectionString("Default")));
 
 builder.Services.AddScoped<AuthService>();
+builder.Services.AddScoped<AccountDeletionService>();
 builder.Services.AddScoped<TokenService>();
 builder.Services.AddScoped<DocumentTypeService>();
 builder.Services.AddScoped<PersonProfileService>();

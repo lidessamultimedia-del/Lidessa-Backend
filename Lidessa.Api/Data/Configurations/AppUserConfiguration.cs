@@ -22,6 +22,8 @@ public class AppUserConfiguration : IEntityTypeConfiguration<AppUser>
         b.Property(x => x.PasswordHash).HasMaxLength(256).IsRequired();
         b.Property(x => x.Role).HasMaxLength(20).IsRequired();
         b.Property(x => x.Phone).HasMaxLength(30).IsRequired().HasDefaultValue("");
+        b.Property(x => x.DocumentNumber).HasMaxLength(40);
+        b.Property(x => x.Address).HasMaxLength(300);
         b.Property(x => x.AvatarUrl).HasMaxLength(500);
         b.Property(x => x.UnreadNotifications).HasDefaultValue(0);
         b.Property(x => x.Active).HasDefaultValue(true);
