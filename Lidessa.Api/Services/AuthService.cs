@@ -400,6 +400,15 @@ public class AuthService
         return admin is null ? null : ToResponse(admin);
     }
 
+    // GET /me usaba solo los claims del JWT (sin avatarUrl, que no viaja en el
+    // token) — por eso la foto de perfil desaparecía con cada F5/Ctrl+R, ya
+    // que el refresco de sesión pisaba el estado local con ese valor vacío.
+    public async Task<UserResponse?> GetMeAsync(long userId)
+    {
+        var user = await _db.Users.Include(u => u.Roles).AsNoTracking().SingleOrDefaultAsync(u => u.Id == userId);
+        return user is null ? null : ToResponse(user);
+    }
+
     // La propia cuenta edita su nombre/correo/teléfono desde Mi perfil — hasta
     // ahora el frontend solo actualizaba el estado local de la sesión, nunca
     // llegaba a guardarse de verdad (se perdía al cerrar sesión y volver a
