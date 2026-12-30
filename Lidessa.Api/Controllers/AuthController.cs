@@ -81,16 +81,11 @@ public class AuthController : ControllerBase
 
     [Authorize]
     [HttpGet("me")]
-    public IActionResult Me()
+    public async Task<IActionResult> Me()
     {
-        return Ok(new
-        {
-            id = User.FindFirstValue(ClaimTypes.NameIdentifier),
-            name = User.FindFirstValue(ClaimTypes.Name),
-            email = User.FindFirstValue(ClaimTypes.Email),
-            role = User.FindFirstValue(ClaimTypes.Role),
-            roles = User.FindAll(ClaimTypes.Role).Select(c => c.Value).ToList(),
-        });
+        var userId = long.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+        var user = await _authService.GetMeAsync(userId);
+        return user is null ? NotFound() : Ok(user);
     }
 
     // Guardar cambios en Mi perfil (nombre/correo/teléfono) — cualquier rol
