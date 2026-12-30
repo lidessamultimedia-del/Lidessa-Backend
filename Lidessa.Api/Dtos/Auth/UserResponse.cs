@@ -11,5 +11,7 @@ public class UserResponse
     // principal primero.
     public List<string> Roles { get; set; } = new();
     public string Phone { get; set; } = string.Empty;
+    public string? DocumentNumber { get; set; }
+    public string? Address { get; set; }
     public string? AvatarUrl { get; set; }
 }

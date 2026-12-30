@@ -430,6 +430,8 @@ public class AuthService
         user.Name = request.Name;
         user.Email = request.Email;
         user.Phone = request.Phone;
+        if (request.DocumentNumber is not null) user.DocumentNumber = request.DocumentNumber;
+        if (request.Address is not null) user.Address = request.Address;
         user.UpdatedAt = DateTime.UtcNow;
         await _db.SaveChangesAsync();
 
@@ -465,6 +467,8 @@ public class AuthService
             .Distinct()
             .ToList(),
         Phone = user.Phone,
+        DocumentNumber = user.DocumentNumber,
+        Address = user.Address,
         AvatarUrl = user.AvatarUrl,
     };
 }
