@@ -11,4 +11,6 @@ public class UpdateMeRequest
     public string Email { get; set; } = string.Empty;
 
     public string Phone { get; set; } = string.Empty;
+    public string? DocumentNumber { get; set; }
+    public string? Address { get; set; }
 }

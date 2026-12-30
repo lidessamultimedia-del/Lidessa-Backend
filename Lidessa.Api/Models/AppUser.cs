@@ -11,6 +11,11 @@ public class AppUser
     // roles de la cuenta está en Roles (ver AppUserRole).
     public string Role { get; set; } = string.Empty;
     public string Phone { get; set; } = string.Empty;
+    // Solo usados por el rol cliente (tienda de Suministros) — profesor y
+    // estudiante guardan su propio documento en PersonProfile, que vive en
+    // el directorio del LMS.
+    public string? DocumentNumber { get; set; }
+    public string? Address { get; set; }
     public string? AvatarUrl { get; set; }
     public int UnreadNotifications { get; set; }
     public bool Active { get; set; } = true;
