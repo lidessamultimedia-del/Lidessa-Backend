@@ -400,6 +400,33 @@ public class AuthService
         return admin is null ? null : ToResponse(admin);
     }
 
+    // La propia cuenta edita su nombre/correo/teléfono desde Mi perfil — hasta
+    // ahora el frontend solo actualizaba el estado local de la sesión, nunca
+    // llegaba a guardarse de verdad (se perdía al cerrar sesión y volver a
+    // entrar).
+    public async Task<(UserResponse? User, string? Error)> UpdateMeAsync(long userId, UpdateMeRequest request)
+    {
+        var user = await _db.Users.FindAsync(userId);
+        if (user is null)
+        {
+            return (null, "Usuario no encontrado");
+        }
+
+        var emailTaken = await _db.Users.AnyAsync(u => u.Id != userId && u.Email == request.Email);
+        if (emailTaken)
+        {
+            return (null, "Ya existe una cuenta con ese correo");
+        }
+
+        user.Name = request.Name;
+        user.Email = request.Email;
+        user.Phone = request.Phone;
+        user.UpdatedAt = DateTime.UtcNow;
+        await _db.SaveChangesAsync();
+
+        return (ToResponse(user), null);
+    }
+
     public async Task<List<UserResponse>> GetUsersAsync(string? role)
     {
         var query = _db.Users.AsNoTracking();
