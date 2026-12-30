@@ -93,6 +93,22 @@ public class AuthController : ControllerBase
         });
     }
 
+    // Guardar cambios en Mi perfil (nombre/correo/teléfono) — cualquier rol
+    // autenticado edita su propia cuenta, nunca la de alguien más.
+    [Authorize]
+    [HttpPut("me")]
+    public async Task<IActionResult> UpdateMe(UpdateMeRequest request)
+    {
+        var userId = long.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+        var (user, error) = await _authService.UpdateMeAsync(userId, request);
+        if (error is not null)
+        {
+            return BadRequest(new { message = error });
+        }
+
+        return Ok(user);
+    }
+
     // Cualquier usuario autenticado necesita saber quién es el admin para
     // poder escribirle (ej. un estudiante con una duda general) — GetUsers es
     // admin-only, así que este es el único dato de otra cuenta que puede ver
