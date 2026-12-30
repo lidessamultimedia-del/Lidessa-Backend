@@ -60,10 +60,10 @@ public class AuthService
         _db.Users.Add(user);
         await _db.SaveChangesAsync();
 
-        // Aviso de bienvenida solo para "cliente" (tienda de Suministros) —
-        // hoy el registro de estudiante no tiene un correo equivalente
-        // pedido en el plan; "admin"/"profesor" nunca llegan aquí (los crea
-        // un admin vía InviteAsync, no el registro público).
+        // Aviso de bienvenida para "cliente" (tienda de Suministros) y
+        // "estudiante" (LMS) — el registro público solo crea estos dos
+        // roles; "admin"/"profesor" nunca llegan aquí (los crea un admin vía
+        // InviteAsync, con su propio correo de invitación/activación).
         if (user.Role == "cliente")
         {
             await _notifications.SendAsync(new NotificationMessage
@@ -74,6 +74,18 @@ public class AuthService
                 Subject = "Bienvenido a la tienda de Suministros de Lidessa",
                 Body = $"Hola {user.Name},\n\nTu cuenta de cliente en la tienda de Suministros de Lidessa ya está activa. Ya puedes ingresar y hacer tus pedidos.",
                 Category = NotificationCategories.SuppliesAccountCreated,
+            });
+        }
+        else if (user.Role == "estudiante")
+        {
+            await _notifications.SendAsync(new NotificationMessage
+            {
+                RecipientEmail = user.Email,
+                RecipientName = user.Name,
+                RecipientUserId = user.Id,
+                Subject = "Bienvenido a Lidessa",
+                Body = $"Hola {user.Name},\n\nTu cuenta de estudiante en Lidessa ya está activa. Pronto un asesor te matriculará en el curso de tu interés — podrás verlo desde tu panel apenas quede listo.",
+                Category = NotificationCategories.StudentAccountCreated,
             });
         }
 

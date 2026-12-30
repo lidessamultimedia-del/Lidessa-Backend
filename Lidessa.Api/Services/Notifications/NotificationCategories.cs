@@ -9,6 +9,7 @@ public static class NotificationCategories
     public const string PqrsfResponded = "pqrsf.responded";
     public const string AccountInvite = "account.invite";
     public const string PasswordReset = "account.password-reset";
+    public const string StudentAccountCreated = "lms.student-account-created";
     // Cuentas vinculadas (ver 2.2): se le agregó un rol nuevo a la cuenta.
     public const string AccountRoleAdded = "account.role-added";
 
