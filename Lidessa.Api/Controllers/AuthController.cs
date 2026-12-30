@@ -11,10 +11,12 @@ namespace Lidessa.Api.Controllers;
 public class AuthController : ControllerBase
 {
     private readonly AuthService _authService;
+    private readonly AccountDeletionService _deletionService;
 
-    public AuthController(AuthService authService)
+    public AuthController(AuthService authService, AccountDeletionService deletionService)
     {
         _authService = authService;
+        _deletionService = deletionService;
     }
 
     // Registro público: sin sesión solo se pueden crear cuentas de estudiante
@@ -102,6 +104,23 @@ public class AuthController : ControllerBase
         }
 
         return Ok(user);
+    }
+
+    // Eliminación de cuenta propia — solo estudiante/cliente (admin/profesor
+    // las maneja otro admin). El servicio decide si bloquea, anonimiza o
+    // borra de verdad según el historial real de la cuenta.
+    [Authorize(Roles = "estudiante,cliente")]
+    [HttpDelete("me")]
+    public async Task<IActionResult> DeleteMe()
+    {
+        var userId = long.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+        var result = await _deletionService.DeleteOwnAccountAsync(userId);
+        if (result.Outcome == Dtos.Auth.AccountDeletionOutcomes.Blocked)
+        {
+            return BadRequest(new { message = result.Reason, outcome = result.Outcome });
+        }
+
+        return Ok(result);
     }
 
     // Cualquier usuario autenticado necesita saber quién es el admin para
