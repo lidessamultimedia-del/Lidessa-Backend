@@ -19,6 +19,11 @@ public class NotificationMessage
 
     public string Body { get; init; } = string.Empty;
 
+    // Botón de acción opcional del correo (ej. activar cuenta, ir al sitio).
+    // Si viene vacío, el correo se arma solo con el texto de Body.
+    public string? ActionUrl { get; init; }
+    public string? ActionLabel { get; init; }
+
     // Identificador estable del tipo de aviso (ver NotificationCategories),
     // útil para plantillas, filtros y logs.
     public string Category { get; init; } = string.Empty;

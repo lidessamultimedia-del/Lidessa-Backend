@@ -144,6 +144,21 @@ public class AuthController : ControllerBase
         return Ok(await _authService.GetUsersAsync(role));
     }
 
+    // El admin activa/desactiva cualquier cuenta — una desactivada no puede
+    // iniciar sesión (sigue existiendo con su historial intacto).
+    [Authorize(Roles = "admin")]
+    [HttpPut("users/{id:long}/active")]
+    public async Task<IActionResult> SetActive(long id, SetActiveRequest request)
+    {
+        var (user, error) = await _authService.SetActiveAsync(id, request.Active);
+        if (error is not null)
+        {
+            return BadRequest(new { message = error });
+        }
+
+        return Ok(user);
+    }
+
     // Cuentas vinculadas (ver 2.2): agrega un rol a una cuenta existente
     // (profesor/estudiante/cliente) y le avisa al dueño. Body: { "role": "cliente" }.
     [Authorize(Roles = "admin")]

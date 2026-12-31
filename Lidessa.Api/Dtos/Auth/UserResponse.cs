@@ -14,4 +14,5 @@ public class UserResponse
     public string? DocumentNumber { get; set; }
     public string? Address { get; set; }
     public string? AvatarUrl { get; set; }
+    public bool Active { get; set; }
 }
