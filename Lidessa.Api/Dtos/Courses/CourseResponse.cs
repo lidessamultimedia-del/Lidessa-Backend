@@ -18,6 +18,11 @@ public class CourseResponse
     public bool GuestAccess { get; set; }
     public bool Published { get; set; }
     public bool Listed { get; set; }
+    public string? Duration { get; set; }
+    public string? Modality { get; set; }
+    public bool Certified { get; set; }
+    public string? Intro { get; set; }
+    public List<string> Objectives { get; set; } = new();
     public DateTime CreatedAt { get; set; }
     public DateTime UpdatedAt { get; set; }
 }

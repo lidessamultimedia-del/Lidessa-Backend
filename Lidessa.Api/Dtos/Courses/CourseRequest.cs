@@ -40,4 +40,18 @@ public class CourseRequest
     public bool GuestAccess { get; set; }
 
     public bool Published { get; set; }
+
+    // Campos del catálogo público de CEET — los edita CatalogCourseFormModal
+    // en el panel, antes se perdían porque este DTO nunca los traía.
+    [MaxLength(50)]
+    public string? Duration { get; set; }
+
+    [MaxLength(20)]
+    public string? Modality { get; set; }
+
+    public bool Certified { get; set; }
+
+    public string? Intro { get; set; }
+
+    public List<string>? Objectives { get; set; }
 }

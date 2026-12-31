@@ -1,3 +1,4 @@
+using System.Text.Json;
 using System.Text.RegularExpressions;
 using Lidessa.Api.Data;
 using Lidessa.Api.Dtos.Courses;
@@ -172,6 +173,11 @@ public class CourseService
             SelfEnrollment = request.SelfEnrollment,
             GuestAccess = request.GuestAccess,
             Published = request.Published,
+            Duration = request.Duration?.Trim(),
+            Modality = request.Modality,
+            Certified = request.Certified,
+            Intro = request.Intro?.Trim(),
+            ObjectivesJson = JsonSerializer.Serialize(request.Objectives ?? new List<string>()),
             CreatedAt = DateTime.UtcNow,
             UpdatedAt = DateTime.UtcNow,
         };
@@ -240,6 +246,11 @@ public class CourseService
         entity.SelfEnrollment = request.SelfEnrollment;
         entity.GuestAccess = request.GuestAccess;
         entity.Published = request.Published;
+        entity.Duration = request.Duration?.Trim();
+        entity.Modality = request.Modality;
+        entity.Certified = request.Certified;
+        entity.Intro = request.Intro?.Trim();
+        entity.ObjectivesJson = JsonSerializer.Serialize(request.Objectives ?? new List<string>());
         entity.UpdatedAt = DateTime.UtcNow;
 
         await _db.SaveChangesAsync();
@@ -329,6 +340,13 @@ public class CourseService
         GuestAccess = c.GuestAccess,
         Published = c.Published,
         Listed = c.Listed,
+        Duration = c.Duration,
+        Modality = c.Modality,
+        Certified = c.Certified,
+        Intro = c.Intro,
+        Objectives = string.IsNullOrWhiteSpace(c.ObjectivesJson)
+            ? new List<string>()
+            : JsonSerializer.Deserialize<List<string>>(c.ObjectivesJson) ?? new List<string>(),
         CreatedAt = c.CreatedAt,
         UpdatedAt = c.UpdatedAt,
     };
