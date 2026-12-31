@@ -125,6 +125,16 @@ public class SupplyOrdersController : ControllerBase
         return ToActionResult(result, error);
     }
 
+    // El cliente sube un nuevo comprobante sobre el mismo pedido cuando el
+    // admin le avisó que el anterior no cubría el total.
+    [Authorize(Roles = "cliente")]
+    [HttpPatch("{id:long}/proof")]
+    public async Task<IActionResult> ResubmitProof(long id, ResubmitProofRequest request)
+    {
+        var (result, error) = await _service.ResubmitProofAsync(id, CurrentUserId, request);
+        return ToActionResult(result, error);
+    }
+
     // El cliente confirma que le llegó su pedido; el admin también puede
     // cerrarlo (p. ej. pedidos walk-in sin cuenta).
     [Authorize(Roles = "admin,cliente")]
