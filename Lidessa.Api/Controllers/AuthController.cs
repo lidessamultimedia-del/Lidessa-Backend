@@ -144,6 +144,34 @@ public class AuthController : ControllerBase
         return Ok(await _authService.GetUsersAsync(role));
     }
 
+    // El admin edita el perfil de otra cuenta desde el panel.
+    [Authorize(Roles = "admin")]
+    [HttpPut("users/{id:long}")]
+    public async Task<IActionResult> AdminUpdateUser(long id, AdminUpdateUserRequest request)
+    {
+        var (user, error) = await _authService.AdminUpdateUserAsync(id, request);
+        if (error is not null)
+        {
+            return BadRequest(new { message = error });
+        }
+
+        return Ok(user);
+    }
+
+    // El admin corrige el rol principal de una cuenta.
+    [Authorize(Roles = "admin")]
+    [HttpPut("users/{id:long}/role")]
+    public async Task<IActionResult> SetRole(long id, SetRoleRequest request)
+    {
+        var (user, error) = await _authService.SetRoleAsync(id, request.Role);
+        if (error is not null)
+        {
+            return BadRequest(new { message = error });
+        }
+
+        return Ok(user);
+    }
+
     // El admin elimina cualquier cuenta (profesor/estudiante/cliente) desde
     // Usuarios y Roles / Profesores / Estudiantes.
     [Authorize(Roles = "admin")]

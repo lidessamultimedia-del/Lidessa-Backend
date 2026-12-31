@@ -455,6 +455,54 @@ public class AuthService
         return (ToResponse(user), null);
     }
 
+    // El admin edita el perfil de otra cuenta (profesor/estudiante/cliente)
+    // desde Usuarios y Roles / Profesores / Estudiantes — antes esto solo
+    // cambiaba el estado local del panel, nunca quedaba guardado de verdad.
+    public async Task<(UserResponse? User, string? Error)> AdminUpdateUserAsync(long targetUserId, AdminUpdateUserRequest request)
+    {
+        var user = await _db.Users.Include(u => u.Roles).SingleOrDefaultAsync(u => u.Id == targetUserId);
+        if (user is null) return (null, "Usuario no encontrado");
+
+        if (request.Email is not null)
+        {
+            var emailTaken = await _db.Users.AnyAsync(u => u.Id != targetUserId && u.Email == request.Email);
+            if (emailTaken) return (null, "Ya existe una cuenta con ese correo");
+            user.Email = request.Email;
+        }
+
+        if (request.Name is not null) user.Name = request.Name;
+        if (request.Phone is not null) user.Phone = request.Phone;
+        if (request.DocumentNumber is not null) user.DocumentNumber = request.DocumentNumber;
+        if (request.Address is not null) user.Address = request.Address;
+        user.UpdatedAt = DateTime.UtcNow;
+        await _db.SaveChangesAsync();
+
+        return (ToResponse(user), null);
+    }
+
+    private static readonly string[] AssignableRoles = { "admin", "profesor", "estudiante", "cliente" };
+
+    // El admin corrige el rol principal de una cuenta (ej. se creó como
+    // estudiante pero en realidad es profesor) — distinto de AddRole, que
+    // AGREGA un rol vinculado sin tocar el principal.
+    public async Task<(UserResponse? User, string? Error)> SetRoleAsync(long targetUserId, string role)
+    {
+        if (!AssignableRoles.Contains(role)) return (null, "Rol inválido");
+
+        var user = await _db.Users.Include(u => u.Roles).SingleOrDefaultAsync(u => u.Id == targetUserId);
+        if (user is null) return (null, "Usuario no encontrado");
+
+        user.Role = role;
+        // Si ese rol ya estaba vinculado aparte, ahora es redundante (ya es
+        // el principal) — se quita para no duplicarlo en la lista de roles.
+        var redundant = user.Roles.Where(r => r.Role == role).ToList();
+        _db.UserRoles.RemoveRange(redundant);
+        user.UpdatedAt = DateTime.UtcNow;
+        await _db.SaveChangesAsync();
+
+        return (ToResponse(user), null);
+    }
+
     public async Task<List<UserResponse>> GetUsersAsync(string? role)
     {
         var query = _db.Users.AsNoTracking();
