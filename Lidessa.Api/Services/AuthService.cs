@@ -440,6 +440,21 @@ public class AuthService
         return (ToResponse(user), null);
     }
 
+    // El admin activa/desactiva cualquier cuenta (profesor/estudiante/
+    // cliente) desde el directorio — una cuenta desactivada no puede iniciar
+    // sesión (ver LoginAsync), pero sigue existiendo con todo su historial.
+    public async Task<(UserResponse? User, string? Error)> SetActiveAsync(long userId, bool active)
+    {
+        var user = await _db.Users.Include(u => u.Roles).SingleOrDefaultAsync(u => u.Id == userId);
+        if (user is null) return (null, "Usuario no encontrado");
+        if (user.Role == "admin") return (null, "No se puede desactivar una cuenta de administrador");
+
+        user.Active = active;
+        user.UpdatedAt = DateTime.UtcNow;
+        await _db.SaveChangesAsync();
+        return (ToResponse(user), null);
+    }
+
     public async Task<List<UserResponse>> GetUsersAsync(string? role)
     {
         var query = _db.Users.AsNoTracking();
@@ -472,5 +487,6 @@ public class AuthService
         DocumentNumber = user.DocumentNumber,
         Address = user.Address,
         AvatarUrl = user.AvatarUrl,
+        Active = user.Active,
     };
 }
