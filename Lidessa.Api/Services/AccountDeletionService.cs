@@ -1,3 +1,4 @@
+using System.Security.Cryptography;
 using Lidessa.Api.Data;
 using Lidessa.Api.Dtos.Auth;
 using Lidessa.Api.Models;
@@ -133,7 +134,10 @@ public class AccountDeletionService
         user.DocumentNumber = null;
         user.Address = null;
         user.AvatarUrl = null;
-        user.PasswordHash = string.Empty;
+        // Hash aleatorio e inútil (no vacío): nadie puede loguearse con esto,
+        // pero BCrypt.Verify necesita un hash con formato válido o lanza una
+        // excepción en vez de simplemente devolver false.
+        user.PasswordHash = BCrypt.Net.BCrypt.HashPassword(Convert.ToBase64String(RandomNumberGenerator.GetBytes(32)));
         user.Active = false;
         user.UpdatedAt = DateTime.UtcNow;
 
