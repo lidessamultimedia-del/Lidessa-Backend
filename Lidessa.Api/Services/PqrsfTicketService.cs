@@ -227,6 +227,19 @@ public class PqrsfTicketService
         return (ToResponse(entity), null);
     }
 
+    public async Task<bool> DeleteAsync(long id)
+    {
+        var entity = await _db.PqrsfTickets.FindAsync(id);
+        if (entity is null)
+        {
+            return false;
+        }
+
+        _db.PqrsfTickets.Remove(entity);
+        await _db.SaveChangesAsync();
+        return true;
+    }
+
     public async Task<bool> MarkReadAsync(long id)
     {
         var entity = await _db.PqrsfTickets.FindAsync(id);
