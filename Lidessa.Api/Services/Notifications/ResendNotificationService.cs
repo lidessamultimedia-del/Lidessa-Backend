@@ -103,6 +103,19 @@ public class ResendNotificationService : INotificationService
                 </div>";
             }
         }
+        else if (!string.IsNullOrWhiteSpace(message.ActionUrl))
+        {
+            ctaButton = $@"
+                <div style=""margin:28px 0 8px;text-align:center;"">
+                  <a href=""{message.ActionUrl}"" target=""_blank""
+                    style=""display:inline-block;padding:13px 32px;border-radius:999px;
+                    background:linear-gradient(135deg,#005187 0%,#4d82bc 55%,#b8860b 100%);
+                    color:#ffffff;font-family:Arial,sans-serif;font-size:14px;font-weight:700;
+                    text-decoration:none;letter-spacing:0.3px;"">
+                    {System.Net.WebUtility.HtmlEncode(message.ActionLabel ?? "Ir a Lidessa →")}
+                  </a>
+                </div>";
+        }
         else if (WelcomeCategories.Contains(message.Category))
         {
             ctaButton = $@"
