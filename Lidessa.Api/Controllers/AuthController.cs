@@ -144,6 +144,21 @@ public class AuthController : ControllerBase
         return Ok(await _authService.GetUsersAsync(role));
     }
 
+    // El admin elimina cualquier cuenta (profesor/estudiante/cliente) desde
+    // Usuarios y Roles / Profesores / Estudiantes.
+    [Authorize(Roles = "admin")]
+    [HttpDelete("users/{id:long}")]
+    public async Task<IActionResult> DeleteAccount(long id)
+    {
+        var result = await _deletionService.DeleteAccountAsAdminAsync(id);
+        if (result.Outcome == Dtos.Auth.AccountDeletionOutcomes.Blocked)
+        {
+            return BadRequest(new { message = result.Reason, outcome = result.Outcome });
+        }
+
+        return Ok(result);
+    }
+
     // El admin activa/desactiva cualquier cuenta — una desactivada no puede
     // iniciar sesión (sigue existiendo con su historial intacto).
     [Authorize(Roles = "admin")]
