@@ -98,6 +98,9 @@ public class SupplyOrderService
     public Task<(SupplyOrderResponse? Result, string? Error)> CompleteAsync(long id, long? callerClientId) =>
         RetryOnConflictAsync(() => CompleteCoreAsync(id, callerClientId), ((SupplyOrderResponse?)null, (string?)ConcurrencyConflictMessage));
 
+    public Task<(SupplyOrderResponse? Result, string? Error)> ResubmitProofAsync(long id, long clientId, ResubmitProofRequest request) =>
+        RetryOnConflictAsync(() => ResubmitProofCoreAsync(id, clientId, request), ((SupplyOrderResponse?)null, (string?)ConcurrencyConflictMessage));
+
     public Task<(bool Success, string? Error)> ConfirmDeliveryAsync(string token) =>
         RetryOnConflictAsync(() => ConfirmDeliveryCoreAsync(token), (false, (string?)ConcurrencyConflictMessage));
 
@@ -496,7 +499,8 @@ public class SupplyOrderService
         var confirmLink = $"{_apiOptions.BaseUrl}/api/supplies/orders/confirm-delivery/{deliveryToken}";
         await NotifyCustomerAsync(entity, NotificationCategories.SuppliesOrderShipped,
             $"Tu pedido #{entity.Id} fue enviado",
-            $"Hola {entity.CustomerName},\n\nTu pedido #{entity.Id} ya fue despachado con {entity.ShipmentCarrier}, guía {entity.ShipmentTrackingNumber}.\n\nCuando te llegue, confirma la entrega en este enlace: {confirmLink}");
+            $"Hola {entity.CustomerName},\n\nTu pedido #{entity.Id} ya fue despachado con {entity.ShipmentCarrier}, guía {entity.ShipmentTrackingNumber}.\n\nCuando te llegue, confirma la entrega con el botón de abajo.",
+            confirmLink, "Ya me llegó mi pedido");
 
         return (await GetByIdAsync(id, null), null);
     }
@@ -540,6 +544,35 @@ public class SupplyOrderService
         await NotifyCustomerAsync(entity, NotificationCategories.SuppliesPaymentShortfall,
             $"Falta completar el pago de tu pedido #{entity.Id}",
             $"Hola {entity.CustomerName},\n\nEl comprobante de tu pedido #{entity.Id} no cubre el total. Falta: {entity.PaymentNoteAmount:N0} COP.\n\n{entity.PaymentNoteMessage}");
+
+        return (await GetByIdAsync(id, null), null);
+    }
+
+    // El cliente sube un nuevo comprobante sobre el mismo pedido cuando el
+    // admin le avisó que el anterior no cubría el total — limpia el aviso de
+    // pago incompleto para que vuelva a aparecer como pendiente de revisión
+    // normal (ya no hay forma de distinguir "nunca revisado" de "ya corregido",
+    // así que se trata igual).
+    private async Task<(SupplyOrderResponse? Result, string? Error)> ResubmitProofCoreAsync(long id, long clientId, ResubmitProofRequest request)
+    {
+        var entity = await _db.SupplyOrders.FindAsync(id);
+        if (entity is null || entity.ClientId != clientId)
+        {
+            return (null, "Pedido no encontrado");
+        }
+
+        if (entity.Status != SupplyOrderStatuses.Pending)
+        {
+            return (null, "Solo se puede subir un nuevo comprobante en un pedido pendiente de revisión");
+        }
+
+        entity.ProofImageUrl = request.ProofImageUrl.Trim();
+        entity.PaymentNoteAmount = null;
+        entity.PaymentNoteMessage = null;
+        entity.PaymentNoteDate = null;
+        entity.UpdatedAt = DateTime.UtcNow;
+
+        await _db.SaveChangesAsync();
 
         return (await GetByIdAsync(id, null), null);
     }
@@ -615,7 +648,7 @@ public class SupplyOrderService
         return (true, null);
     }
 
-    private Task NotifyCustomerAsync(SupplyOrder entity, string category, string subject, string body) =>
+    private Task NotifyCustomerAsync(SupplyOrder entity, string category, string subject, string body, string? actionUrl = null, string? actionLabel = null) =>
         _notifications.SendAsync(new NotificationMessage
         {
             RecipientEmail = entity.CustomerEmail,
@@ -624,6 +657,8 @@ public class SupplyOrderService
             Subject = subject,
             Body = body,
             Category = category,
+            ActionUrl = actionUrl,
+            ActionLabel = actionLabel,
         });
 
     private static string GenerateDeliveryToken() =>
