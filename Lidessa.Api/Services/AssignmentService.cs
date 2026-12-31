@@ -11,6 +11,15 @@ public class AssignmentService
 
     private readonly AppDbContext _db;
 
+    // DueDate es hora local del formulario (no se convierte a UTC en el
+    // frontend a propósito, ver comentario en LMSContext.jsx) — llega como
+    // DateTime Kind=Unspecified, que Npgsql rechaza para "timestamp with
+    // time zone" ("Cannot write DateTime with Kind=Unspecified..."). Esto
+    // solo le pone la etiqueta UTC sin tocar el valor, para que Postgres lo
+    // acepte guardando exactamente la misma hora que escribió el profesor.
+    private static DateTime AsUtc(DateTime value) =>
+        DateTime.SpecifyKind(value, DateTimeKind.Utc);
+
     public AssignmentService(AppDbContext db)
     {
         _db = db;
@@ -61,7 +70,7 @@ public class AssignmentService
             TopicId = request.TopicId,
             Title = request.Title.Trim(),
             Description = request.Description ?? string.Empty,
-            DueDate = request.DueDate,
+            DueDate = AsUtc(request.DueDate),
             MaxScore = DefaultMaxScore,
             PublishAt = request.PublishAt,
             AttachmentFileName = request.AttachmentFileName,
@@ -94,7 +103,7 @@ public class AssignmentService
         entity.TopicId = request.TopicId;
         entity.Title = request.Title.Trim();
         entity.Description = request.Description ?? string.Empty;
-        entity.DueDate = request.DueDate;
+        entity.DueDate = AsUtc(request.DueDate);
         entity.PublishAt = request.PublishAt;
         entity.AttachmentFileName = request.AttachmentFileName;
         entity.AttachmentUrl = request.AttachmentUrl;

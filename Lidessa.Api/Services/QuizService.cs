@@ -13,6 +13,12 @@ public class QuizService
 
     private readonly AppDbContext _db;
 
+    // Ver el mismo comentario en AssignmentService.AsUtc: DueDate es hora
+    // local del formulario, llega Kind=Unspecified y Npgsql lo rechaza para
+    // "timestamp with time zone" si no se etiqueta como UTC.
+    private static DateTime AsUtc(DateTime value) =>
+        DateTime.SpecifyKind(value, DateTimeKind.Utc);
+
     public QuizService(AppDbContext db)
     {
         _db = db;
@@ -73,7 +79,7 @@ public class QuizService
             TopicId = request.TopicId,
             Title = request.Title.Trim(),
             Description = request.Description ?? string.Empty,
-            DueDate = request.DueDate,
+            DueDate = AsUtc(request.DueDate),
             PublishAt = request.PublishAt,
             TimeLimitMinutes = request.TimeLimitMinutes,
             SortOrder = nextOrder,
@@ -105,7 +111,7 @@ public class QuizService
         entity.TopicId = request.TopicId;
         entity.Title = request.Title.Trim();
         entity.Description = request.Description ?? string.Empty;
-        entity.DueDate = request.DueDate;
+        entity.DueDate = AsUtc(request.DueDate);
         entity.PublishAt = request.PublishAt;
         entity.TimeLimitMinutes = request.TimeLimitMinutes;
 

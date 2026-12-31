@@ -26,12 +26,14 @@ public class SupplyOrderService
     private readonly AppDbContext _db;
     private readonly INotificationService _notifications;
     private readonly ApiOptions _apiOptions;
+    private readonly FrontendOptions _frontendOptions;
 
-    public SupplyOrderService(AppDbContext db, INotificationService notifications, IOptions<ApiOptions> apiOptions)
+    public SupplyOrderService(AppDbContext db, INotificationService notifications, IOptions<ApiOptions> apiOptions, IOptions<FrontendOptions> frontendOptions)
     {
         _db = db;
         _notifications = notifications;
         _apiOptions = apiOptions.Value;
+        _frontendOptions = frontendOptions.Value;
     }
 
     // Lo que se devuelve cuando el reintento por concurrencia se agota (ver
@@ -543,7 +545,9 @@ public class SupplyOrderService
 
         await NotifyCustomerAsync(entity, NotificationCategories.SuppliesPaymentShortfall,
             $"Falta completar el pago de tu pedido #{entity.Id}",
-            $"Hola {entity.CustomerName},\n\nEl comprobante de tu pedido #{entity.Id} no cubre el total. Falta: {entity.PaymentNoteAmount:N0} COP.\n\n{entity.PaymentNoteMessage}");
+            $"Hola {entity.CustomerName},\n\nEl comprobante de tu pedido #{entity.Id} no cubre el total. Falta: {entity.PaymentNoteAmount:N0} COP.\n\n{entity.PaymentNoteMessage}\n\n" +
+            "Transfiere el restante a la misma cuenta Bre-B (Bancolombia, llave 0092362854, Lidessa SAS) y entra a tu cuenta para subir el nuevo comprobante sobre este mismo pedido.",
+            $"{_frontendOptions.BaseUrl}/tienda/cliente", "Subir nuevo comprobante");
 
         return (await GetByIdAsync(id, null), null);
     }
