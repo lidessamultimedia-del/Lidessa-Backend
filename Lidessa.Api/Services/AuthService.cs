@@ -143,7 +143,9 @@ public class AuthService
             RecipientName = user.Name,
             RecipientUserId = user.Id,
             Subject = "Active su cuenta en Lidessa",
-            Body = $"Le crearon una cuenta de {roleLabel} en Lidessa. Entre a este enlace para elegir su contraseña y activarla: {activationLink} (válido 7 días).",
+            Body = $"Le crearon una cuenta de {roleLabel} en Lidessa. Elija su contraseña para activarla (el enlace es válido por 7 días).",
+            ActionUrl = activationLink,
+            ActionLabel = "Activar mi cuenta",
             Category = NotificationCategories.AccountInvite,
         });
 
