@@ -54,6 +54,35 @@ public class AccountDeletionService
         };
     }
 
+    // El admin elimina cualquier cuenta (profesor/estudiante/cliente, nunca
+    // admin) desde Usuarios y Roles / Profesores / Estudiantes — a
+    // diferencia de la propia, acá no importa si tiene un rol vinculado
+    // (es el admin decidiendo, no la persona misma sobre su única cuenta).
+    public async Task<DeleteAccountResponse> DeleteAccountAsAdminAsync(long targetUserId)
+    {
+        var user = await _db.Users.SingleOrDefaultAsync(u => u.Id == targetUserId);
+        if (user is null) return Blocked("Usuario no encontrado");
+        if (user.Role == "admin") return Blocked("No se puede eliminar una cuenta de administrador");
+
+        return user.Role switch
+        {
+            "estudiante" => await DeleteStudentAsync(user),
+            "cliente" => await DeleteClientAsync(user),
+            "profesor" => await DeleteTeacherAsync(user),
+            _ => Blocked("Este tipo de cuenta no se puede eliminar"),
+        };
+    }
+
+    private async Task<DeleteAccountResponse> DeleteTeacherAsync(AppUser user)
+    {
+        var hasHistory = await _db.Courses.AnyAsync(c => c.TeacherId == user.Id)
+            || await _db.Messages.AnyAsync(m => m.FromUserId == user.Id || m.ToUserId == user.Id)
+            || await _db.BlogPosts.AnyAsync(b => b.CreatedByUserId == user.Id)
+            || await _db.PqrsfTickets.AnyAsync(t => t.AccountId == user.Id);
+
+        return hasHistory ? await AnonymizeAsync(user) : await HardDeleteAsync(user);
+    }
+
     private async Task<DeleteAccountResponse> DeleteStudentAsync(AppUser user)
     {
         var enrolledCourseIds = await _db.CourseEnrollments
