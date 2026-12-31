@@ -90,6 +90,27 @@ public class PqrsfTicketsController : ControllerBase
         return Ok(result);
     }
 
+    // Solo se borran PQRSF ya respondidas — las pendientes/en revisión deben
+    // resolverse, no desaparecer (son trámites con plazo legal).
+    [Authorize(Roles = "admin")]
+    [HttpDelete("{id:long}")]
+    public async Task<IActionResult> Delete(long id)
+    {
+        var ticket = await _service.GetByIdAsync(id);
+        if (ticket is null)
+        {
+            return NotFound(new { message = "PQRSF no encontrado" });
+        }
+
+        if (ticket.Status != PqrsfTicketService.Statuses.Responded)
+        {
+            return BadRequest(new { message = "Solo se pueden eliminar PQRSF ya respondidas" });
+        }
+
+        await _service.DeleteAsync(id);
+        return NoContent();
+    }
+
     [Authorize(Roles = "admin")]
     [HttpPut("{id:long}/read")]
     public async Task<IActionResult> MarkRead(long id)
