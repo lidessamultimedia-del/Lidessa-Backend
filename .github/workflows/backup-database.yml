@@ -1,0 +1,29 @@
+name: Backup de la base de datos (Supabase)
+
+# Supabase en el plan gratuito no incluye backups automáticos — esto es la
+# red de seguridad: corre solo todos los días y guarda el dump como
+# artefacto PRIVADO del repo (solo lo ve quien tenga acceso a Actions acá),
+# sin pagar nada. Se puede bajar desde la pestaña Actions → la corrida del
+# día → Artifacts.
+
+on:
+  schedule:
+    - cron: '0 7 * * *' # 07:00 UTC = 2:00 a.m. Colombia
+  workflow_dispatch: {} # para correrlo a mano cuando se quiera
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Dump de la base
+        env:
+          DATABASE_URL: ${{ secrets.SUPABASE_DB_URL }}
+        run: |
+          pg_dump "$DATABASE_URL" --no-owner --no-privileges -F c -f "lidessa-backup-$(date +%F).dump"
+
+      - name: Subir el dump como artefacto
+        uses: actions/upload-artifact@v4
+        with:
+          name: lidessa-backup-${{ github.run_id }}
+          path: lidessa-backup-*.dump
+          retention-days: 14
