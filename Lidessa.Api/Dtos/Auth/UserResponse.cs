@@ -15,4 +15,6 @@ public class UserResponse
     public string? Address { get; set; }
     public string? AvatarUrl { get; set; }
     public bool Active { get; set; }
+    // Solo en la respuesta del registro: curso en el que quedó inscrita.
+    public long? EnrolledCourseId { get; set; }
 }

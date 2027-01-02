@@ -17,4 +17,19 @@ public class RegisterRequest
     public string Role { get; set; } = string.Empty;
 
     public string Phone { get; set; } = string.Empty;
+
+    [MaxLength(40)]
+    public string? DocumentNumber { get; set; }
+
+    [MaxLength(300)]
+    public string? Address { get; set; }
+
+    // Registro de estudiante: lo que eligió en "Curso de interés".
+    [MaxLength(200)]
+    public string? CourseInterest { get; set; }
+
+    // Curso con auto-inscripción: la cuenta queda inscrita al crearse.
+    public long? CourseId { get; set; }
+
+    public string? CoursePassword { get; set; }
 }

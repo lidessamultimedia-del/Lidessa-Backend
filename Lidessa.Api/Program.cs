@@ -60,6 +60,8 @@ builder.Services.Configure<ResendOptions>(builder.Configuration.GetSection(Resen
 builder.Services.AddHttpClient<ResendNotificationService>(client =>
 {
     client.BaseAddress = new Uri("https://api.resend.com/");
+    // Sin esto, un Resend lento dejaba el guardado esperando hasta 100 s.
+    client.Timeout = TimeSpan.FromSeconds(8);
 });
 builder.Services.AddScoped<INotificationService>(sp => sp.GetRequiredService<ResendNotificationService>());
 
@@ -93,6 +95,7 @@ builder.Services
     });
 
 builder.Services.AddAuthorization();
+builder.Services.AddSingleton<DataChangeTracker>();
 
 const string FrontendCorsPolicy = "FrontendCorsPolicy";
 // Orígenes permitidos por configuración (Cors:AllowedOrigins), no hardcodeados:
@@ -166,6 +169,17 @@ app.UseCors(FrontendCorsPolicy);
 
 app.UseAuthentication();
 app.UseAuthorization();
+
+// Anota qué área cambió después de cada modificación exitosa (ver
+// DataChangeTracker) para que las demás vistas se actualicen solas.
+app.Use(async (context, next) =>
+{
+    await next();
+    if (context.Response.StatusCode < 400)
+    {
+        context.RequestServices.GetRequiredService<DataChangeTracker>().Track(context.Request.Method, context.Request.Path);
+    }
+});
 
 app.MapControllers();
 

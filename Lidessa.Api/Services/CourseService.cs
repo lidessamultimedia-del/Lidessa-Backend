@@ -73,6 +73,17 @@ public class CourseService
                 GuestAccess = baseResponse.GuestAccess,
                 Published = baseResponse.Published,
                 Listed = baseResponse.Listed,
+                Visible = baseResponse.Visible,
+                StartDate = baseResponse.StartDate,
+                EndDate = baseResponse.EndDate,
+                CompletionTrackingEnabled = baseResponse.CompletionTrackingEnabled,
+                // Sin estos, el panel los recibía vacíos y los borraba al
+                // volver a guardar o publicar el curso.
+                Duration = baseResponse.Duration,
+                Modality = baseResponse.Modality,
+                Certified = baseResponse.Certified,
+                Intro = baseResponse.Intro,
+                Objectives = baseResponse.Objectives,
                 CreatedAt = baseResponse.CreatedAt,
                 UpdatedAt = baseResponse.UpdatedAt,
                 Students = enrollments
@@ -173,6 +184,11 @@ public class CourseService
             SelfEnrollment = request.SelfEnrollment,
             GuestAccess = request.GuestAccess,
             Published = request.Published,
+            Listed = request.Listed,
+            Visible = request.Visible ?? true,
+            StartDate = request.StartDate,
+            EndDate = request.EndDate,
+            CompletionTrackingEnabled = request.CompletionTrackingEnabled ?? true,
             Duration = request.Duration?.Trim(),
             Modality = request.Modality,
             Certified = request.Certified,
@@ -246,6 +262,15 @@ public class CourseService
         entity.SelfEnrollment = request.SelfEnrollment;
         entity.GuestAccess = request.GuestAccess;
         entity.Published = request.Published;
+        // Visible y seguimiento llegan vacíos desde una versión anterior del
+        // panel: en ese caso se conserva todo lo que ya había.
+        if (request.Visible is not null)
+        {
+            entity.Visible = request.Visible.Value;
+            entity.StartDate = request.StartDate;
+            entity.EndDate = request.EndDate;
+        }
+        entity.CompletionTrackingEnabled = request.CompletionTrackingEnabled ?? entity.CompletionTrackingEnabled;
         entity.Duration = request.Duration?.Trim();
         entity.Modality = request.Modality;
         entity.Certified = request.Certified;
@@ -340,6 +365,10 @@ public class CourseService
         GuestAccess = c.GuestAccess,
         Published = c.Published,
         Listed = c.Listed,
+        Visible = c.Visible,
+        StartDate = c.StartDate,
+        EndDate = c.EndDate,
+        CompletionTrackingEnabled = c.CompletionTrackingEnabled,
         Duration = c.Duration,
         Modality = c.Modality,
         Certified = c.Certified,

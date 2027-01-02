@@ -65,7 +65,7 @@ public class PersonProfileService
             DocumentTypeId = request.DocumentTypeId,
             DocumentNumber = request.DocumentNumber,
             CourseInterest = request.CourseInterest,
-            JoinedDate = request.JoinedDate ?? DateOnly.FromDateTime(DateTime.UtcNow),
+            JoinedDate = request.JoinedDate ?? ColombiaTime.Today,
         };
 
         _db.PersonProfiles.Add(entity);

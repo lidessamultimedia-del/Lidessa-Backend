@@ -22,9 +22,11 @@ public class AuthService
     private readonly TokenService _tokenService;
     private readonly INotificationService _notifications;
     private readonly FrontendOptions _frontendOptions;
+    private readonly CourseEnrollmentService _enrollments;
 
-    public AuthService(AppDbContext db, TokenService tokenService, INotificationService notifications, IOptions<FrontendOptions> frontendOptions)
+    public AuthService(AppDbContext db, TokenService tokenService, INotificationService notifications, IOptions<FrontendOptions> frontendOptions, CourseEnrollmentService enrollments)
     {
+        _enrollments = enrollments;
         _db = db;
         _tokenService = tokenService;
         _notifications = notifications;
@@ -44,10 +46,20 @@ public class AuthService
             return (null, "Ya existe una cuenta con ese correo");
         }
 
+        // Se revisa antes de crear la cuenta, para poder corregir la
+        // contraseña del curso y volver a enviar el mismo formulario.
+        if (request.CourseId is not null)
+        {
+            var courseError = await ValidateSelfEnrollmentAsync(request);
+            if (courseError is not null) return (null, courseError);
+        }
+
         var user = new AppUser
         {
             Name = request.Name,
             Email = request.Email,
+            DocumentNumber = request.DocumentNumber?.Trim(),
+            Address = request.Address?.Trim(),
             PasswordHash = BCrypt.Net.BCrypt.HashPassword(request.Password),
             Role = request.Role,
             Phone = request.Phone,
@@ -59,6 +71,25 @@ public class AuthService
 
         _db.Users.Add(user);
         await _db.SaveChangesAsync();
+
+        if (user.Role == "estudiante" && !string.IsNullOrWhiteSpace(request.CourseInterest))
+        {
+            _db.PersonProfiles.Add(new PersonProfile
+            {
+                UserId = user.Id,
+                CourseInterest = request.CourseInterest.Trim(),
+                JoinedDate = ColombiaTime.Today,
+            });
+            await _db.SaveChangesAsync();
+        }
+
+        long? enrolledCourseId = null;
+        if (request.CourseId is not null)
+        {
+            // Si ya no hay cupo, la cuenta queda creada sin inscripción.
+            var (enrollment, _) = await _enrollments.EnrollAsync(request.CourseId.Value, new() { StudentId = user.Id });
+            enrolledCourseId = enrollment?.CourseId;
+        }
 
         // Aviso de bienvenida para "cliente" (tienda de Suministros) y
         // "estudiante" (LMS) — el registro público solo crea estos dos
@@ -89,7 +120,24 @@ public class AuthService
             });
         }
 
-        return (ToResponse(user), null);
+        var response = ToResponse(user);
+        response.EnrolledCourseId = enrolledCourseId;
+        return (response, null);
+    }
+
+    private async Task<string?> ValidateSelfEnrollmentAsync(RegisterRequest request)
+    {
+        var course = await _db.Courses.FindAsync(request.CourseId);
+        if (request.Role != "estudiante" || course is null || !course.Published || !course.Listed || !course.SelfEnrollment)
+        {
+            return "Este curso no permite inscribirse al crear la cuenta";
+        }
+        if (course.RequiresPassword
+            && (string.IsNullOrEmpty(request.CoursePassword) || !BCrypt.Net.BCrypt.Verify(request.CoursePassword, course.PasswordHash)))
+        {
+            return "La contraseña del curso es incorrecta";
+        }
+        return null;
     }
 
     // El admin crea la cuenta de profesor/estudiante sin que la persona ponga
@@ -366,6 +414,21 @@ public class AuthService
         return null;
     }
 
+    public async Task<string?> ChangePasswordAsync(long userId, ChangePasswordRequest request)
+    {
+        var user = await _db.Users.FindAsync(userId);
+        if (user is null) return "Usuario no encontrado";
+        if (string.IsNullOrEmpty(user.PasswordHash) || !BCrypt.Net.BCrypt.Verify(request.CurrentPassword, user.PasswordHash))
+        {
+            return "La contraseña actual no es correcta";
+        }
+
+        user.PasswordHash = BCrypt.Net.BCrypt.HashPassword(request.NewPassword);
+        user.UpdatedAt = DateTime.UtcNow;
+        await _db.SaveChangesAsync();
+        return null;
+    }
+
     private async Task<string> CreateSessionAsync(long userId)
     {
         var rawToken = Convert.ToBase64String(RandomNumberGenerator.GetBytes(64));
@@ -474,6 +537,7 @@ public class AuthService
         if (request.Phone is not null) user.Phone = request.Phone;
         if (request.DocumentNumber is not null) user.DocumentNumber = request.DocumentNumber;
         if (request.Address is not null) user.Address = request.Address;
+        if (!string.IsNullOrEmpty(request.Password)) user.PasswordHash = BCrypt.Net.BCrypt.HashPassword(request.Password);
         user.UpdatedAt = DateTime.UtcNow;
         await _db.SaveChangesAsync();
 
