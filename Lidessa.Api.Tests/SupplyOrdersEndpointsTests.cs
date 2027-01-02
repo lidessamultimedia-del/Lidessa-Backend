@@ -551,7 +551,8 @@ public class SupplyOrdersEndpointsTests : IAsyncLifetime
 
         var sent = Assert.Single(_api.SentNotifications, n => n.Category == "supplies.order-shipped");
         Assert.Equal(ClientA.Email, sent.RecipientEmail);
-        Assert.Contains("/api/supplies/orders/confirm-delivery/", sent.Body);
+        // El enlace viaja como botón del correo, no como texto del cuerpo.
+        Assert.Contains("/api/supplies/orders/confirm-delivery/", sent.ActionUrl);
     }
 
     [Fact]

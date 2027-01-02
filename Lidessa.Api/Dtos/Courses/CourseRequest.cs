@@ -41,6 +41,17 @@ public class CourseRequest
 
     public bool Published { get; set; }
 
+    // Solo al crear: el curso nace en el catálogo de CEET (sin publicar).
+    public bool Listed { get; set; }
+
+    public bool? Visible { get; set; }
+
+    public DateOnly? StartDate { get; set; }
+
+    public DateOnly? EndDate { get; set; }
+
+    public bool? CompletionTrackingEnabled { get; set; }
+
     // Campos del catálogo público de CEET — los edita CatalogCourseFormModal
     // en el panel, antes se perdían porque este DTO nunca los traía.
     [MaxLength(50)]

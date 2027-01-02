@@ -18,4 +18,8 @@ public class AdminUpdateUserRequest
     public string? Phone { get; set; }
     public string? DocumentNumber { get; set; }
     public string? Address { get; set; }
+
+    // Solo si el admin marca "Cambiar contraseña" al editar la cuenta.
+    [MinLength(6)]
+    public string? Password { get; set; }
 }

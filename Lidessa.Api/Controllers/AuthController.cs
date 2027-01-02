@@ -106,6 +106,16 @@ public class AuthController : ControllerBase
         return Ok(user);
     }
 
+    // Cambiar la contraseña propia desde Mi perfil, confirmando la actual.
+    [Authorize]
+    [HttpPost("me/password")]
+    public async Task<IActionResult> ChangeMyPassword(ChangePasswordRequest request)
+    {
+        var userId = long.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+        var error = await _authService.ChangePasswordAsync(userId, request);
+        return error is null ? NoContent() : BadRequest(new { message = error });
+    }
+
     // Eliminación de cuenta propia — solo estudiante/cliente (admin/profesor
     // las maneja otro admin). El servicio decide si bloquea, anonimiza o
     // borra de verdad según el historial real de la cuenta.

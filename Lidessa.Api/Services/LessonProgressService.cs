@@ -38,7 +38,7 @@ public class LessonProgressService
 
         if (trackingEnabled)
         {
-            var today = DateOnly.FromDateTime(DateTime.UtcNow);
+            var today = ColombiaTime.Today;
             var published = await _db.Lessons
                 .Where(l => l.CourseId == courseId && l.PublishAt != null && l.PublishAt <= today)
                 .OrderBy(l => l.SortOrder)
@@ -72,7 +72,7 @@ public class LessonProgressService
 
     public async Task<CourseProgressResponse> GetProgressAsync(long courseId, long studentId)
     {
-        var today = DateOnly.FromDateTime(DateTime.UtcNow);
+        var today = ColombiaTime.Today;
 
         var completedLessonIds = await _db.LessonProgress
             .Where(p => p.CourseId == courseId && p.StudentId == studentId)
