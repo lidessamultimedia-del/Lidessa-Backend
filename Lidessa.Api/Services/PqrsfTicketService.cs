@@ -100,7 +100,7 @@ public class PqrsfTicketService
             TicketType = request.TicketType,
             Subject = request.Subject.Trim(),
             MessageBody = request.Message.Trim(),
-            TicketDate = DateOnly.FromDateTime(DateTime.UtcNow),
+            TicketDate = ColombiaTime.Today,
             Status = Statuses.Pending,
             CreatedAt = DateTime.UtcNow,
         };

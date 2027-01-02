@@ -35,7 +35,7 @@ public class BlogPostService
         {
             Title = request.Title,
             Excerpt = request.Excerpt,
-            PublishedOn = request.PublishedOn ?? DateOnly.FromDateTime(DateTime.UtcNow),
+            PublishedOn = request.PublishedOn ?? ColombiaTime.Today,
             ImageUrl = request.ImageUrl,
             Author = request.Author,
             Phone = request.Phone ?? string.Empty,
